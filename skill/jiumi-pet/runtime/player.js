@@ -135,7 +135,9 @@ function availablePetMotions(pet){
     ...Object.values(pet?.motionPools??{}).flat(),
     ...Object.values(pet?.appearance?.motions??{})
   ].filter(key=>typeof key==='string' && Object.hasOwn(petMotions,key));
-  return [...new Set([...clips,...poses,...configured])];
+  const implemented=new Set([...clips,...poses,...configured]);
+  if(Array.isArray(pet?.metadata?.actions))return [...new Set(pet.metadata.actions)].filter(key=>implemented.has(key));
+  return [...implemented];
 }
 
 function animatePet(button,picture,pet,catalog){
@@ -173,13 +175,16 @@ function animatePet(button,picture,pet,catalog){
     const automaticIdle=intent==='idle' && !done && !known(override);
     const variety=pool.length?pool.filter(name=>name!=='idle'):(pet.metadata || pet.clips?.idle?[]:routine);
     const paced=automaticIdle && variety.length>0;
-    let name=known(override)?override:mapping[intent]||intent;
+    const bindings=pet.metadata?.events;
+    const boundEvent={affection:'pet.tap',held:'pet.grab',release:'pet.release',
+      landing:bindings?.['release.complete']?'release.complete':'pet.release',celebrate:'agent.completed'}[intent];
+    let name=known(override)?override:(bindings && boundEvent ? bindings[boundEvent] : mapping[intent]||intent);
     const choices=paced?(phase==='action'?variety:[]):pool;
     if(choices.length && !known(override)){
       const options=choices.length>1?choices.filter(key=>key!==lastSelection.get(intent)):choices;
       name=options[Math.floor(Math.random()*options.length)];
       lastSelection.set(intent,name);
-    }else if(Object.hasOwn(pet.clips??{},intent) && !known(override))name=intent;
+    }else if(!(bindings && boundEvent) && Object.hasOwn(pet.clips??{},intent) && !known(override))name=intent;
     if(!known(name) && pet.metadata){
       delete button.dataset.motion;
       if(done)queueMicrotask(done);
