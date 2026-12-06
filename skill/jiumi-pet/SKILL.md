@@ -25,3 +25,5 @@ Try the project template on the user's machine first. Build on the target OS: th
 - If the target client still cannot be built locally, explain the blocker. Check the [official GitHub Releases](https://github.com/r1ckypp/Jiumi/releases) for the OS, architecture and a documented way to load local character data. Direct the user to a compatible asset, assemble it with their artwork locally and open it to verify. If compatibility, loading or launch cannot be verified, deliver the available character files and working preview and identify the pending desktop work.
 
 Use the bundled official portrait for the default chick. Use pre-aligned parts for articulated characters. Consult [articulation](references/articulation.md) for jointed motion, custom parts or frame performances. For desktop creation, interaction plugins or settings changes, follow the [desktop client standards](references/desktop-client.md).
+
+For a new four-legged pet with pickup, release and landing, follow [the six full-body poses](references/quadruped.md) and compile them with the bundled quadruped.py.

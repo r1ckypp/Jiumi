@@ -25,3 +25,5 @@ description: 在本机创建或修改 Jiumi 桌宠。适用于从描述或 PNG �
 - 若本机仍无法构建目标客户端，说明具体原因，到[官方 GitHub Releases](https://github.com/r1ckypp/Jiumi/releases) 核对系统、架构及该版本载入本地角色包的方式。有兼容附件时提示用户下载，再结合用户素材在本机组装并打开验证。无法核实兼容版本、载入方式或运行结果时，交付已有角色与可用预览，明确桌面部分尚待完成或验证。
 
 默认小鸡使用随包附带的官网原画。需要分件动作时使用预对齐部件。涉及关节联动、自定义分件或独立动作帧时，查[进阶动作制作](references/articulation.md)。制作桌面客户端、互动插件或调整设置时，查[桌面客户端规范](references/desktop-client.md)。
+
+给新的四足桌宠制作拎起、松手和落地时，按[四足动作帧流程](references/quadruped.md)生成六张全身姿势，用随包的 quadruped.py 组装。
