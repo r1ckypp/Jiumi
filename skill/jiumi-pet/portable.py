@@ -6,7 +6,7 @@ import re
 
 SUGAR_COLORS={"chick":"#fac763","pig":"#99d3ec","cat":"#edb278","cow":"#f4ecdc","bunny":"#ecd6d5","elephant":"#adbbd8"}
 
-PORTABLE_FIELDS = ("defaultLanguage", "rig", "clips", "motionPools", "modules", "moduleState")
+PORTABLE_FIELDS = ("metadata", "defaultLanguage", "rig", "clips", "motionPools", "modules", "moduleState")
 
 
 def check(ok, message):
@@ -128,6 +128,15 @@ def validate_portable(pet):
             data=base64.b64decode(frame[22:],validate=True)
             total+=len(data)
             check(data.startswith(b"\x89PNG\r\n\x1a\n") and total<=3_000_000,"动作帧无效或过大")
+    if "metadata" in pet:
+        metadata = pet["metadata"]
+        check(isinstance(metadata, dict) and metadata.get("version") == 1, "角色元数据版本无效")
+        actions = metadata.get("actions")
+        events = metadata.get("events")
+        check(isinstance(actions, list) and all(valid_id(a) for a in actions)
+              and len(set(actions)) == len(actions), "元数据动作列表无效")
+        check(isinstance(events, dict) and all(isinstance(e, str) and valid_id(a) and a in actions
+              for e, a in events.items()), "事件绑定引用了未声明的动作")
     modules=pet.get("modules",[])
     check(isinstance(modules,list) and len(modules)<=8,"插件包数量无效")
     ids=set()

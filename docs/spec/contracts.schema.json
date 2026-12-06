@@ -64,6 +64,18 @@
         "revision"
       ],
       "properties": {
+        "metadata": {
+          "type": "object",
+          "required": ["version", "id", "name", "actions", "events"],
+          "properties": {
+            "version": {"const": 1},
+            "id": {"type": "string"},
+            "name": {"type": "string"},
+            "bodyType": {"type": "string"},
+            "actions": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "events": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        },
         "defaultLanguage": {"enum": ["en", "zh-CN"]},
         "id": {
           "type": "string",

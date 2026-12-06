@@ -19,10 +19,9 @@ From the installed skill directory, run the following with your own paths. The f
 
 ```sh
 python3 quadruped.py poses build
-python3 pet.py create "Momo" --image poses/stand.png --html-only --output preview
-python3 pet.py install-module UUID build/pickup.json --module-id articulated-pickup --version 1 --clips build/clips.json
+python3 pet.py create "Momo" --language en --image poses/stand.png --performance performance.json --html-only --output preview
 ```
 
-Use the UUID from create and open the preview returned by install-module. For an existing pet use its UUID; install-module preserves existing clips and reports conflicts. Export the standalone HTML, disconnect the network, hold and drag, release, then grab again during landing. Check that paws stay grounded and both loops resume cleanly.
+Use a [performance manifest](performance.md) with clips set to "build/clips.json". Bind pet.grab, pet.release and release.complete to held, release and landing. Add pet.tap only when the pet clip exists. For an existing pet use install-module with its UUID and the compiled pickup.json and clips.json.
 
 For a petting reaction, optionally add notice.png and nuzzle.png alongside stand.png. Show attention in the first drawing, then a distinct facial expression with a small ear, cheek, paw or tail movement. Match the standing scale and planted paws. The compiler includes these drawings as the pet clip, which returns to stand after the reaction.

@@ -1,4 +1,5 @@
 from portable import SUGAR_COLORS, validate_module, validate_portable
+from performance import load_performance, pickup_module
 from preview_page import player_source, render_preview
 import argparse
 import base64
@@ -86,7 +87,9 @@ def read(pid):
     return pet
 
 
-def create(name,color=None,image=None,animal=None,modules=None,character=None,layers=None,language="zh-CN"):
+def create(name,color=None,image=None,animal=None,modules=None,character=None,layers=None,language="zh-CN",performance=None):
+    if performance is not None and image is None:
+        raise ValueError("--performance 需要用 --image 指定角色原画")
     rig=None
     if not image and (animal or "chick") == "chick" and not (character or layers or color):
         image = ROOT/"animals/chick.png"
@@ -109,6 +112,12 @@ def create(name,color=None,image=None,animal=None,modules=None,character=None,la
         rig["layers"]=layers
     if rig:role["rig"]=rig
     modules=list(modules or [])
+    if performance is not None:
+        metadata, clips = load_performance(performance)
+        metadata["name"] = role["name"]
+        role.update(metadata=metadata, clips=clips)
+        if metadata["events"].keys() & {"pet.grab", "pet.release", "release.complete"}:
+            modules.append(pickup_module(metadata["events"]))
     if len(modules)<8 and not any(m.get("id")=="chatter" for m in modules):
         modules.append(json.loads((ROOT/"runtime/chatter.json").read_text(encoding="utf-8")))
     if modules:
@@ -150,6 +159,8 @@ def install_module(pid, module, module_id, version, clips=None):
             if key in installed and installed[key] != clip:
                 raise ValueError("角色已有同名动作：" + key)
             installed[key] = clip
+            if role.get("metadata") and key not in role["metadata"]["actions"]:
+                role["metadata"]["actions"].append(key)
         if module_id not in role["plugins"]:
             role["plugins"].append(module_id)
         validate_portable(role)
@@ -364,6 +375,7 @@ def main():
     sub=parser.add_subparsers(dest="cmd",required=True)
     c=sub.add_parser("create"); c.add_argument("name"); c.add_argument("--color"); c.add_argument("--image"); c.add_argument("--animal",choices=["chick","bunny","pig","cat","cow","elephant"],default=None)
     c.add_argument("--character",choices=["knight","humanoid"])
+    c.add_argument("--performance", type=Path, help="角色体型、PNG 动作帧与事件绑定的 JSON")
     c.add_argument("--layers",type=Path,help="可选的关节名与内嵌 PNG 对照 JSON")
     c.add_argument("--module",action="append",type=Path,default=[],help="随角色启用一个本地插件 JSON，可重复")
     c.add_argument("--language",choices=["en","zh-CN"],default="zh-CN",help="制作请求使用的语言，作为客户端初始语言")
@@ -386,13 +398,17 @@ def main():
     importer.add_argument("--extensions")
     a=parser.parse_args()
     if a.cmd=="create":
-        result=create(a.name,a.color,a.image,a.animal,[json.loads(path.read_text(encoding="utf-8")) for path in a.module],a.character,json.loads(a.layers.read_text(encoding="utf-8")) if a.layers else None,a.language)
+        result=create(a.name,a.color,a.image,a.animal,[json.loads(path.read_text(encoding="utf-8")) for path in a.module],a.character,json.loads(a.layers.read_text(encoding="utf-8")) if a.layers else None,a.language,a.performance)
         destination=a.output.resolve() if a.output else folder(result["id"])
         if a.output:
             destination.mkdir(parents=True,exist_ok=True)
             html=destination/("Jiumi-"+result["id"]+".html")
             shutil.copy2(result["preview"],html)
             result["preview"]=str(html)
+        if a.performance:
+            package = destination / (result["id"] + ".json")
+            write(package, json.dumps(read(result["id"]), ensure_ascii=False))
+            result["package"] = str(package)
         if sys.platform in ("darwin","win32") and not a.html_only:
             try:
                 result["desktop_app"]=desktop_app(result["id"],destination,a.client_name)

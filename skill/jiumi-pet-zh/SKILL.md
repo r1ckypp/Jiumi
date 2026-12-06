@@ -27,3 +27,5 @@ description: 在本机创建或修改 Jiumi 桌宠。适用于从描述或 PNG �
 默认小鸡使用随包附带的官网原画。需要分件动作时使用预对齐部件。涉及关节联动、自定义分件或独立动作帧时，查[进阶动作制作](references/articulation.md)。制作桌面客户端、互动插件或调整设置时，查[桌面客户端规范](references/desktop-client.md)。
 
 给新的四足桌宠制作拎起、松手和落地时，按[四足动作帧流程](references/quadruped.md)生成六张全身姿势，用随包的 quadruped.py 组装。
+
+制作新形象时，按[体型动作与角色 JSON](references/performance.md)生成姿势和表情，把已完成的动作帧与事件绑定交给 `pet.py create --performance`，交付可试玩的制作页与独立角色 JSON。

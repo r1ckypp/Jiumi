@@ -17,6 +17,7 @@ interface PetRig {
 }
 
 interface PetPackage {
+  metadata?: {version:number; id:string; name:string; bodyType?:string; actions:string[]; events:Record<string,string>};
   defaultLanguage?:"en"|"zh-CN";
   rig?:PetRig;
   id: string;

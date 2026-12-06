@@ -27,3 +27,5 @@ Try the project template on the user's machine first. Build on the target OS: th
 Use the bundled official portrait for the default chick. Use pre-aligned parts for articulated characters. Consult [articulation](references/articulation.md) for jointed motion, custom parts or frame performances. For desktop creation, interaction plugins or settings changes, follow the [desktop client standards](references/desktop-client.md).
 
 For a new four-legged pet with pickup, release and landing, follow [the six full-body poses](references/quadruped.md) and compile them with the bundled quadruped.py.
+
+For a new custom character, follow [body-specific frame authoring](references/performance.md). Generate poses for its anatomy, declare completed clips and event bindings, and use `pet.py create --performance` to deliver its editable JSON and offline maker.

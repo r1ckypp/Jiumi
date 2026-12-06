@@ -19,10 +19,9 @@
 
 ```sh
 python3 quadruped.py poses build
-python3 pet.py create "Momo" --image poses/stand.png --html-only --output preview
-python3 pet.py install-module UUID build/pickup.json --module-id articulated-pickup --version 1 --clips build/clips.json
+python3 pet.py create "Momo" --language zh-CN --image poses/stand.png --performance performance.json --html-only --output preview
 ```
 
-UUID 取创建命令返回值，打开安装命令返回的新预览。给已有角色添加动作时使用原 UUID；同名动作发生冲突时，安装命令会保留已有作品。导出独立 HTML，断网后实际拖起、松手，再在落地途中拎一次，确认支撑爪不滑动、状态能恢复。
+按[角色制作清单](performance.md)写 performance.json，将 clips 填为 "build/clips.json"。把 pet.grab、pet.release、release.complete 分别绑定 held、release、landing；画好抚摸帧后再把 pet.tap 绑定到 pet。已有角色可使用原 UUID 和编译出的 pickup.json、clips.json 运行 install-module。
 
 如需被摸表演，可在 stand.png 旁添加 notice.png 和 nuzzle.png。第一张画察觉触摸的反应，第二张用眯眼、抬脸等表情配合耳朵、脸颊、爪子或尾巴的小动作。对齐站姿大小和支撑爪；编译器会把这两张加入 pet 动作，表演后回到站立。
