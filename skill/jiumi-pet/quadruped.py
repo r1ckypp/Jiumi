@@ -26,7 +26,11 @@ PICKUP = {
 def compile_clips(directory):
     frames = {}
     canvas = None
-    for _, _, poses in SEQUENCE.values():
+    sequence = dict(SEQUENCE)
+    touch = ("notice", "nuzzle")
+    if any((directory / (pose + ".png")).exists() for pose in touch):
+        sequence["pet"] = (180, False, ("notice", "nuzzle", "nuzzle", "notice", "stand"))
+    for _, _, poses in sequence.values():
         for pose in poses:
             if pose in frames:
                 continue
@@ -40,7 +44,7 @@ def compile_clips(directory):
             canvas = size
             frames[pose] = "data:image/png;base64," + base64.b64encode(data).decode("ascii")
     return {key: {"frameMs": ms, "loop": loop, "frames": [frames[p] for p in poses]}
-            for key, (ms, loop, poses) in SEQUENCE.items()}
+            for key, (ms, loop, poses) in sequence.items()}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -24,3 +24,5 @@ python3 pet.py install-module UUID build/pickup.json --module-id articulated-pic
 ```
 
 UUID 取创建命令返回值，打开安装命令返回的新预览。给已有角色添加动作时使用原 UUID；同名动作发生冲突时，安装命令会保留已有作品。导出独立 HTML，断网后实际拖起、松手，再在落地途中拎一次，确认支撑爪不滑动、状态能恢复。
+
+如需被摸表演，可在 stand.png 旁添加 notice.png 和 nuzzle.png。第一张画察觉触摸的反应，第二张用眯眼、抬脸等表情配合耳朵、脸颊、爪子或尾巴的小动作。对齐站姿大小和支撑爪；编译器会把这两张加入 pet 动作，表演后回到站立。

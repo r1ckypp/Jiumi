@@ -24,3 +24,5 @@ python3 pet.py install-module UUID build/pickup.json --module-id articulated-pic
 ```
 
 Use the UUID from create and open the preview returned by install-module. For an existing pet use its UUID; install-module preserves existing clips and reports conflicts. Export the standalone HTML, disconnect the network, hold and drag, release, then grab again during landing. Check that paws stay grounded and both loops resume cleanly.
+
+For a petting reaction, optionally add notice.png and nuzzle.png alongside stand.png. Show attention in the first drawing, then a distinct facial expression with a small ear, cheek, paw or tail movement. Match the standing scale and planted paws. The compiler includes these drawings as the pet clip, which returns to stand after the reaction.
