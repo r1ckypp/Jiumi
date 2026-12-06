@@ -124,6 +124,20 @@ function createFeedback({body, effect, stateChanged=()=>{}, interactionChanged=(
     dispose(){disposed=true;++version;machine.clear();sessions.clear();seen.clear();body('silent',null)}};
 }
 
+// Only authored clips, actual rig performances and explicitly configured legacy
+// transforms belong in a pet's action menu.
+function availablePetMotions(pet){
+  const clips=Object.keys(pet?.clips??{}).filter(key=>pet.clips[key]?.frames?.length);
+  const poses=Object.keys(pet?.rig?.poses??{});
+  if(pet?.rig && ['sugar','humanoid'].includes(pet.rig.kind))
+    poses.push('idle','pet','held','landing','walk','greet','nap');
+  const configured=pet?.metadata?[]:[
+    ...Object.values(pet?.motionPools??{}).flat(),
+    ...Object.values(pet?.appearance?.motions??{})
+  ].filter(key=>typeof key==='string' && Object.hasOwn(petMotions,key));
+  return [...new Set([...clips,...poses,...configured])];
+}
+
 function animatePet(button,picture,pet,catalog){
   let animation, idleTimer, idleRange=[8,20];
   let resting=false;
@@ -153,10 +167,11 @@ function animatePet(button,picture,pet,catalog){
     picture.style.transformOrigin=intent==='held'?'50% 12%':'50% 85%';
     const override=pet.appearance?.motions?.[intent];
     const authored=pet.rig?.poses??{};
-    const known=key=>typeof key==='string' && (Object.hasOwn(petMotions,key)||Object.hasOwn(pet.clips??{},key)||Object.hasOwn(authored,key));
+    const available=availablePetMotions(pet);
+    const known=key=>typeof key==='string' && (!pet.metadata || available.includes(key)) && (Object.hasOwn(petMotions,key)||Object.hasOwn(pet.clips??{},key)||Object.hasOwn(authored,key));
     const pool=Object.hasOwn(pet.motionPools??{},intent)?pet.motionPools[intent].filter(known):[];
     const automaticIdle=intent==='idle' && !done && !known(override);
-    const variety=pool.length?pool.filter(name=>name!=='idle'):(pet.clips?.idle?[]:routine);
+    const variety=pool.length?pool.filter(name=>name!=='idle'):(pet.metadata || pet.clips?.idle?[]:routine);
     const paced=automaticIdle && variety.length>0;
     let name=known(override)?override:mapping[intent]||intent;
     const choices=paced?(phase==='action'?variety:[]):pool;
@@ -165,6 +180,11 @@ function animatePet(button,picture,pet,catalog){
       name=options[Math.floor(Math.random()*options.length)];
       lastSelection.set(intent,name);
     }else if(Object.hasOwn(pet.clips??{},intent) && !known(override))name=intent;
+    if(!known(name) && pet.metadata){
+      delete button.dataset.motion;
+      if(done)queueMicrotask(done);
+      return;
+    }
     if(!known(name))name='idle';
     resting=paced && phase!=='action';
     if(resting && phase!=='repeat' && !matchMedia('(prefers-reduced-motion: reduce)').matches)scheduleIdleAction();
@@ -240,12 +260,10 @@ function animatePet(button,picture,pet,catalog){
 }
 
 function petMotionMenu(select,getPlayer,pet){
-  const extra=new Set([...Object.keys(pet?.clips??{}),...Object.keys(pet?.rig?.poses??{})]);
-  for(const machine of petMachines(pet??{plugins:[]})){
-    for(const state of Object.values(machine.states))extra.add(state.motion);
-  }
-  select.replaceChildren(...Object.entries(petMotions).map(([key,[label]])=>new Option(ui(label),key)));
-  for(const name of extra)if(!Object.hasOwn(petMotions,name))select.add(new Option(pet?.clips?.[name]?.label||pet?.rig?.poses?.[name]?.label||name,name));
+  const available=availablePetMotions(pet);
+  select.replaceChildren(...available.map(key=>new Option(ui(pet?.clips?.[key]?.label || pet?.rig?.poses?.[key]?.label || petMotions[key]?.[0] || key),key)));
+  select.hidden=!available.length;
+  if(select.parentElement?.tagName==='LABEL')select.parentElement.hidden=!available.length;
   select.onchange=()=>getPlayer().play(select.value);
 }
 // A short press is a tap. Holding picks the pet up until release or cancellation.
